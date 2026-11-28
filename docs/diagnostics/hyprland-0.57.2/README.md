@@ -49,3 +49,8 @@ then source disconnect; null mirror reference; and promotion of both mirrors.
 The package carries both markers at `0.57.2-2.1`, and its dynamic libraries
 resolve. A physical Dell power or input cycle still validates the hardware
 path.
+
+Against Omarchy's stock `0.57.2-9`, the default mode passes again. Against the
+staged `0.57.2-9.1` binary, `--fixed` passes all four checks. The nested test
+needs the loaded NVIDIA kernel module to match the userspace driver: after a
+driver update, reboot first, or EGL fails and every build crashes at startup.
