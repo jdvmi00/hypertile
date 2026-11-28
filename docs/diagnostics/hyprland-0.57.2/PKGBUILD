@@ -1,4 +1,4 @@
-# Omarchy's hyprland 0.57.2-4 plus Hypertile's mirror-output and mirror-disconnect fixes.
+# Omarchy's hyprland 0.57.2-9 plus Hypertile's mirror-output and mirror-disconnect fixes.
 # Upstream 0.57.0 already fixes the size-ack and mirror-workspace bugs those builds carried.
 # Maintainer: Caleb Maclennan <caleb@alerque.com>
 # Contributor: ThatOneCalculator <kainoa@t1c.dev>
@@ -8,14 +8,14 @@
 pkgname=hyprland
 pkgver=0.57.2
 # Below Omarchy's next release, so a new Omarchy build replaces this one and the status check asks for review
-pkgrel=4.1
+pkgrel=9.1
 pkgdesc='Hyprland with mirror output and disconnect fixes'
 # Built for x86_64 too, so PCs get the patches below and move with the titlebars plugin: see README.md
 arch=(x86_64 aarch64)
 url="https://github.com/hyprwm/${pkgname^}"
 license=(BSD-3-Clause)
 depends=(cairo # libcairo.so
-         aquamarine
+         'aquamarine>=0.16.0-1.2' # IOutput::showsAdoptedPicture, for the startup hold
          libgcc # libgcc_s.so
          'libstdc++' # libstdc++.so
          glibc # libc.so libm.so
@@ -76,12 +76,20 @@ source=("$_archive.tar.gz::$url/releases/download/v$pkgver/source-v$pkgver.tar.g
         nvidia-egl-teardown.patch
         wl-output-global-grace.patch
         monitor-rule-vrr.patch
+        held-pointer-without-keyboard-focus.patch
+        hypr-monitor-added-zoom.patch
+        hypr-startup-hold.patch
+        hypr-startup-cursor.patch
         mirror-outputs.patch
         mirror-disconnect.patch)
 sha256sums=('34dbec0738ab88c8228caf89385662688ab1601ea58fbe5c60a6b6ab383db46d'
             '26d62139b8ae55e286bcdff1838a6bc01a021d8f1039b40b8fa523df83f61610'
             '8fa0f57dc1b3246ab4e30ae81419150f4af7767fb31e739e36c824c6d99fab73'
             'c14fb0ec02d97100bcfa4e5c8daaf524972fa5c665e04960619744ba01c73c39'
+            '87b9af2452d79ff23c88864dabab962ac361dda8c8e18a2c3bf5289e19cbe9b0'
+            '8dde72284cdddfc7937f1eda9e3fd1c6e1b1392f953ae65ccacee4e3ad43646c'
+            'f1fc3883d8e59acb64439a31c08349915373a6ec890584f872a48bcb6a975e9d'
+            '753ff50093b7f67e28791d38fdc288d9def18c5db33af3b9a5b0eb5bd768ebd0'
             'd48da54611d514ba26fb1d66195ca6e747fcdfb40ee7a27f14df576f16abd8ca'
             'c6f2d3e08a72989bad4f6e4ddbdadf92c8edca021e4c7920d150ee02f08a9716')
 
@@ -95,6 +103,17 @@ prepare() {
 	patch -Np1 --fuzz=0 -i "$srcdir/wl-output-global-grace.patch"
 	# A reload ignored a monitor rule's vrr unless something else about the rule changed
 	patch -Np1 --fuzz=0 -i "$srcdir/monitor-rule-vrr.patch"
+	# A pressed surface lost the pointer once it left the surface whenever nothing
+	# held keyboard focus, so a drag from a layer over an empty workspace died
+	patch -Np1 --fuzz=0 -i "$srcdir/held-pointer-without-keyboard-focus.patch"
+	# With the monitorAdded zoom-in disabled, a new monitor still drew 5 frames magnified
+	patch -Np1 --fuzz=0 -i "$srcdir/hypr-monitor-added-zoom.patch"
+	# With misc:startup_hold_layer, a monitor keeps the picture aquamarine adopted (the boot splash's
+	# last frame) until that layer is up and opaque on it
+	patch -Np1 --fuzz=0 -i "$srcdir/hypr-startup-hold.patch"
+	# With cursor:hide_at_startup, no cursor shows from startup until the client under the pointer
+	# sets one or the pointer moves, so none appears over that held picture
+	patch -Np1 --fuzz=0 -i "$srcdir/hypr-startup-cursor.patch"
 	patch -Np1 --fuzz=0 -i "$srcdir/mirror-outputs.patch"
 	patch -Np1 --fuzz=0 -i "$srcdir/mirror-disconnect.patch"
 	sed -i -e '/^release:/{n;s/-D/-DCMAKE_SKIP_RPATH=ON -D/}' Makefile

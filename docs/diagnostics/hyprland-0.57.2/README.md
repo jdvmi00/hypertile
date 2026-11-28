@@ -28,9 +28,14 @@ from `../hyprland-0.57.0/`, `../mirror-outputs/hyprland-0.57.0.patch` renamed
 renamed `mirror-disconnect.patch`. Run `makepkg --log` as the normal user.
 Then run the mirror regression against the staged binary before installing.
 
-Omarchy's `0.57.2-4` is a rebuild against updated dependencies (hyprgraphics
-`0.6.0-2`) with no source or patch changes, so the recipe now produces
-`hyprland 0.57.2-4.1`.
+Omarchy's `0.57.2-9` (omacom/omarchy-pkgs commit `d0ab8ba7`) adds four
+patches of its own, copied here: `held-pointer-without-keyboard-focus.patch`,
+`hypr-monitor-added-zoom.patch`, `hypr-startup-hold.patch` and
+`hypr-startup-cursor.patch`. It also requires `aquamarine>=0.16.0-1.2`. None of
+them touches the mirror paths: the zoom patch changes only the zoom reset in
+`onConnect()`. Both mirror patches still apply with zero fuzz after all seven
+Omarchy patches, so the recipe produces `hyprland 0.57.2-9.1`. Copy the four
+new patches from this directory along with the others.
 
 ## Validation
 
