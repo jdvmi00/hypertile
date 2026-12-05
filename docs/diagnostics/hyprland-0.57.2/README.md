@@ -28,9 +28,14 @@ from `../hyprland-0.57.0/`, `../mirror-outputs/hyprland-0.57.0.patch` renamed
 renamed `mirror-disconnect.patch`. Run `makepkg --log` as the normal user.
 Then run the mirror regression against the staged binary before installing.
 
-Omarchy's `0.57.2-4` is a rebuild against updated dependencies (hyprgraphics
-`0.6.0-2`) with no source or patch changes, so the recipe now produces
-`hyprland 0.57.2-4.1`.
+Omarchy's `0.57.2-9` (omacom/omarchy-pkgs commit `d0ab8ba7`) adds four
+patches of its own, copied here: `held-pointer-without-keyboard-focus.patch`,
+`hypr-monitor-added-zoom.patch`, `hypr-startup-hold.patch` and
+`hypr-startup-cursor.patch`. It also requires `aquamarine>=0.16.0-1.2`. None of
+them touches the mirror paths: the zoom patch changes only the zoom reset in
+`onConnect()`. Both mirror patches still apply with zero fuzz after all seven
+Omarchy patches, so the recipe produces `hyprland 0.57.2-9.1`. Copy the four
+new patches from this directory along with the others.
 
 ## Validation
 
@@ -44,3 +49,16 @@ then source disconnect; null mirror reference; and promotion of both mirrors.
 The package carries both markers at `0.57.2-2.1`, and its dynamic libraries
 resolve. A physical Dell power or input cycle still validates the hardware
 path.
+
+Against Omarchy's stock `0.57.2-9`, the default mode passes again. Against the
+staged `0.57.2-9.1` binary, `--fixed` passes all four checks. The nested test
+needs the loaded NVIDIA kernel module to match the userspace driver: after a
+driver update, reboot first, or EGL fails and every build crashes at startup.
+
+Omarchy's `0.57.2-12` (omacom/omarchy-pkgs commit `91555291`) adds
+`modeless-monitor-blur-refresh.patch`, copied here, which skips a monitor with
+no mode in the blur refresh in `PropRefresher.cpp`. It does not touch the
+mirror paths, and both mirror patches still apply with zero fuzz after all
+eight Omarchy patches, so the recipe produces `hyprland 0.57.2-12.1`.
+Against Omarchy's stock `0.57.2-12`, the default mode passes, and against the
+staged `0.57.2-12.1` binary, `--fixed` passes all four checks.
