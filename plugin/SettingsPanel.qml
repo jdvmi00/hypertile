@@ -24,7 +24,9 @@ Controls.Popup {
     { section: "center", label: "Middle" },
     { section: "right", label: vertical ? "Bottom" : "Right" }
   ]
-  readonly property string section: currentSection(barConfig)
+  readonly property var barEntry: currentEntry(barConfig)
+  readonly property string section: barEntry ? barEntry.section : ""
+  readonly property bool showLayoutName: !(barEntry && barEntry.entry && barEntry.entry.showLayoutName === false)
   readonly property bool busy: moveProcess.running
   property string error: ""
   property string requested: ""
@@ -33,18 +35,26 @@ Controls.Popup {
   // or the first control.
   property string focusOn: "bar"
 
-  function currentSection(config) {
-    if (!config || !config.layout) return ""
+  function currentEntry(config) {
+    if (!config || !config.layout) return null
     var found = []
     for (var i = 0; i < options.length; i++) {
       var key = options[i].section
       var entries = config.layout[key] || []
       for (var j = 0; j < entries.length; j++) {
-        var id = typeof entries[j] === "string" ? entries[j] : entries[j] && entries[j].id
-        if (id === "jmartin.hypertile") found.push(key)
+        var entry = entries[j]
+        var id = typeof entry === "string" ? entry : entry && entry.id
+        if (id === "jmartin.hypertile") found.push({ section: key, entry: typeof entry === "object" ? entry : null })
       }
     }
-    return found.length === 1 ? found[0] : ""
+    return found.length === 1 ? found[0] : null
+  }
+
+  function setShowLayoutName(show) {
+    if (!section || layoutNameProcess.running) return
+    error = ""
+    layoutNameProcess.command = ["omarchy", "bar", "set", "jmartin.hypertile", "showLayoutName", String(show), "--json"]
+    layoutNameProcess.running = true
   }
 
   function choose(section) {
@@ -109,6 +119,15 @@ Controls.Popup {
     borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Style.space(1)))
   }
 
+  Process {
+    id: layoutNameProcess
+    stdout: StdioCollector { waitForEnd: true }
+    stderr: StdioCollector { waitForEnd: true }
+    onExited: function(code, status) {
+      if (code !== 0 || status !== 0)
+        root.error = "Couldn’t update the bar label. Try again."
+    }
+  }
   Process {
     id: moveProcess
     stdout: StdioCollector { id: output; waitForEnd: true }
@@ -329,6 +348,13 @@ Controls.Popup {
 
     // ---- Menu bar position
     Heading { text: "MENU BAR" }
+    Switch {
+      label: "Show layout name"
+      checked: root.showLayoutName
+      enabled: !!root.section && !root.busy && !layoutNameProcess.running
+      Accessible.name: "Show layout name"
+      onClicked: root.setShowLayoutName(!root.showLayoutName)
+    }
     Text {
       width: parent.width
       text: "Where should Hypertile appear?"

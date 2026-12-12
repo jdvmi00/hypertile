@@ -93,6 +93,8 @@ cannot be edited, renamed, deleted, or removed from the cycle here.
 
 ### Move Hypertile on the menu bar
 
+Turn off **Show layout name** under **Menu bar** for a larger layout icon. The layout name stays in the tooltip.
+
 Right-click Hypertile’s bar widget, or click the gear (**Settings**) in the
 overlay header. The **Menu bar** cards show three small screen previews:
 **Left**, **Middle**, and **Right**. Select one to move the widget immediately on every screen.
