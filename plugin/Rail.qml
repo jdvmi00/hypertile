@@ -144,7 +144,7 @@ Card {
     var ids = []
     for (var i = 0; i < overlay.workspaces.length; i++) {
       var w = overlay.workspaces[i]
-      if (String(w.effective_layout || w.layout) === overlay.layoutTarget(overlay.viewed)) ids.push(w.id)
+      if (String(w.effective_layout || w.layout) === overlay.layoutTarget(overlay.viewed)) ids.push(overlay.workspaceLabel(w))
     }
     if (ids.length === 0) return "not in use"
     return (ids.length === 1 ? "workspace " : "workspaces ") + ids.join(", ")
@@ -809,7 +809,7 @@ Card {
           text: {
             var using = []
             for (var i = 0; i < overlay.workspaces.length; i++)
-              if (overlay.viewed && overlay.workspaces[i].layout === overlay.layoutTarget(overlay.viewed)) using.push(overlay.workspaces[i].id)
+              if (overlay.viewed && overlay.workspaces[i].layout === overlay.layoutTarget(overlay.viewed)) using.push(overlay.workspaceLabel(overlay.workspaces[i]))
             var s = "The file in ~/.config/hypr/layouts is removed and Hyprland reloads."
             if (using.length > 0) s += " Workspace " + using.join(", ") + " falls back to the default layout."
             else s += " Any workspace rule that points at it falls back to the default layout."
@@ -1052,7 +1052,7 @@ Card {
                 Text {
                   textFormat: Text.PlainText
                   width: parent.width
-                  text: "Workspace " + wsRow.modelData.id
+                  text: "Workspace " + overlay.workspaceLabel(wsRow.modelData)
                   color: wsRow.uses ? rail.accent : rail.fg
                   font.family: rail.family
                   font.pixelSize: overlay.uiFontSmall
@@ -1106,10 +1106,10 @@ Card {
                   visible: !wsRow.uses
                   text: "Use"
                   fontSize: overlay.uiCaption
-                  tooltipText: "Use " + (overlay.viewed ? overlay.viewed.name : "") + " on workspace " + wsRow.modelData.id + "; the overlay stays open"
+                  tooltipText: "Use " + (overlay.viewed ? overlay.viewed.name : "") + " on workspace " + overlay.workspaceLabel(wsRow.modelData) + "; the overlay stays open"
                   enabled: !wsRow.uses && !overlay.busy
                   opacity: 1
-                  onClicked: overlay.applyTo(wsRow.modelData.id)
+                  onClicked: overlay.applyTo(overlay.workspaceSelector(wsRow.modelData))
                 }
               }
             }
@@ -1155,7 +1155,7 @@ Card {
           id: inherit
           readonly property var here: {
             for (var i = 0; i < overlay.workspaces.length; i++)
-              if (String(overlay.workspaces[i].id) === overlay.workspaceId) return overlay.workspaces[i]
+              if (overlay.workspaceSelector(overlay.workspaces[i]) === overlay.workspaceId) return overlay.workspaces[i]
             return null
           }
           readonly property bool inherits: here !== null && ["monitor", "global"].indexOf(here.layout_source) !== -1

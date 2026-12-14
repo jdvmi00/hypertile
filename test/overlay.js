@@ -561,3 +561,27 @@ for (const managedContent of [false, true]) {
   assert.equal(root.draft.columns[0].never_split, true, 'undo steps back one holds change')
 }
 console.log("layout menu and zone holds: all checks passed")
+
+// Special workspaces (no numeric id) are ignored; named workspaces resolve to
+// their selector for commands and bare name for labels.
+{
+  const {root, context} = fixture()
+  assert.equal(root.workspaceSelector({name: "special:qconsole", selector: "name:special:qconsole"}), "")
+  assert.equal(root.workspaceSelector({selector: "special:qconsole"}), "")
+  assert.equal(root.workspaceSelector({id: -99, name: "special:scratchpad", special: true}), "")
+  assert.equal(root.workspaceSelector({name: "notes", selector: "name:notes"}), "name:notes")
+  assert.equal(root.workspaceSelector({id: 1, name: "1", selector: "1"}), "1")
+  assert.equal(root.workspaceLabel({name: "notes", selector: "name:notes"}), "notes")
+  assert.equal(root.workspaceLabel({id: 1, name: "1", selector: "1"}), "1")
+  const applied = []
+  context.applyTo = ws => applied.push(ws)
+  root.workspaces = [
+    {name: "special:qconsole", selector: "name:special:qconsole", monitor: "eDP-1"},
+    {id: 1, name: "1", selector: "1", monitor: "eDP-1"},
+    {name: "notes", selector: "name:notes", monitor: "eDP-1"},
+  ]
+  root.applyMonitor("eDP-1")
+  assert.deepEqual(applied, ["1"])
+  assert.deepEqual(root.applyQueue, ["name:notes"])
+}
+console.log("workspace selectors and special-workspace filtering: all checks passed")

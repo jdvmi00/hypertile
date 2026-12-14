@@ -1177,7 +1177,10 @@ function M.workspaces(raw)
   local text, err = M.query(FLOATING .. [[
     local out = {}
     for _, ws in ipairs(hl.get_workspaces()) do
-      out[#out + 1] = table.concat({ tostring(ws.id), tostring(ws.name), ws.monitor and tostring(ws.monitor.name) or "", tostring(ws.tiled_layout), tostring(floating(ws.id)), tostring(ws.windows or 0), tostring(ws.active) }, "\t")
+      local name = tostring(ws.name or "")
+      if not ws.special and name ~= "special" and not name:match("^special:") then
+        out[#out + 1] = table.concat({ tostring(ws.id), name, ws.monitor and tostring(ws.monitor.name) or "", tostring(ws.tiled_layout), tostring(floating(ws.id)), tostring(ws.windows or 0), tostring(ws.active) }, "\t")
+      end
     end
     return table.concat(out, "\n")
   ]])
@@ -1201,7 +1204,11 @@ function M.workspaces(raw)
     end
   end
   table.sort(out, function(a, b)
-    return (a.id or 0) < (b.id or 0)
+    local ai, bi = a.id, b.id
+    if ai and bi then return ai < bi end
+    if ai then return true end
+    if bi then return false end
+    return tostring(a.name or "") < tostring(b.name or "")
   end)
   return out
 end
