@@ -190,7 +190,22 @@ Item {
   // "In use" means the layout the workspace is persisted on, not whatever
   // browsing has it showing at the moment.
   readonly property bool viewedIsActive: viewed !== null && committedLayout !== "" && layoutTarget(viewed) === committedLayout
-  readonly property string workspaceId: (current && current.workspace) ? String(current.workspace.id) : ""
+  function workspaceSelector(w) {
+    if (!w) return ""
+    var name = String(w.name || "")
+    var sel = String(w.selector || "")
+    if (w.special || name === "special" || name.indexOf("special:") === 0
+        || sel === "special" || sel.indexOf("special:") === 0 || sel.indexOf("name:special:") === 0) return ""
+    if (sel !== "") return sel
+    if (Number(w.id) > 0) return String(w.id)
+    return name !== "" ? "name:" + name : ""
+  }
+  function workspaceLabel(w) {
+    if (!w) return ""
+    if (Number(w.id) > 0) return String(w.id)
+    return String(w.name || w.selector || "").replace(/^name:/, "")
+  }
+  readonly property string workspaceId: (current && current.workspace) ? workspaceSelector(current.workspace) : ""
   readonly property var selectedZone: {
     if ((!editing && !contentMode) || selected === "") return null
     for (var i = 0; i < zones.length; i++) if (zones[i].name === selected) return zones[i]
@@ -1119,7 +1134,11 @@ Item {
   function applyMonitor(monitor) {
     if (!root.viewed) return
     var ids = []
-    for (var i = 0; i < root.workspaces.length; i++) if (root.workspaces[i].monitor === monitor) ids.push(root.workspaces[i].id)
+    for (var i = 0; i < root.workspaces.length; i++) {
+      if (root.workspaces[i].monitor !== monitor) continue
+      var sel = workspaceSelector(root.workspaces[i])
+      if (sel !== "") ids.push(sel)
+    }
     if (ids.length === 0) return
     if (!root.switchConfirmed) for (var j = 0; j < ids.length; j++) if (contentWorkspace(String(ids[j]))) { askSwitch(ids, false); return }
     root.applyQueue = ids.slice(1)
@@ -1611,7 +1630,7 @@ Item {
       waitForEnd: true
       onStreamFinished: {
         var doc = root.parseJson(text, "workspaces --json")
-        if (doc && Array.isArray(doc.workspaces)) root.workspaces = doc.workspaces
+        if (doc && Array.isArray(doc.workspaces)) root.workspaces = doc.workspaces.filter(function(w) { return root.workspaceSelector(w) !== "" })
       }
     }
   }

@@ -296,7 +296,7 @@ case "$1" in
         get_windows = function() return { { class = "chromium", title = "Docs\ttab", workspace = { id = 1 }, address = "0x1", floating = false }, { class = "ghostty", title = "sh", workspace = { id = 3 }, address = "0x2", floating = true } } end,
         timer = function(cb, opts) local f = io.open("%s/dispatch.log", "a"); f:write("timer ", tostring(opts.timeout), " ", tostring(opts.type), "\n"); f:close(); if opts.type ~= "repeat" then cb() end; return { set_enabled = function() end } end,
         get_workspace = function(id) return { id = id, tiled_layout = "lua:quad" } end,
-        get_workspaces = function() return { { id = 3, name = "3", monitor = { name = "DP-1" }, tiled_layout = "lua:quad", windows = 2, active = true }, { id = 1, name = "1", monitor = { name = "DP-1" }, tiled_layout = "dwindle", windows = 1, active = false } } end,
+        get_workspaces = function() return { { name = "special:qconsole", special = true, monitor = { name = "DP-1" }, tiled_layout = "lua:quad", windows = 1, active = false }, { id = -99, name = "special:scratchpad", monitor = { name = "DP-1" }, tiled_layout = "dwindle", windows = 1, active = false }, { id = 3, name = "3", monitor = { name = "DP-1" }, tiled_layout = "lua:quad", windows = 2, active = true }, { id = 1, name = "1", monitor = { name = "DP-1" }, tiled_layout = "dwindle", windows = 1, active = false } } end,
         workspace_rule = function(spec)
           local function g(v) if type(v) == "table" then return "css" .. tostring(v.top) end return tostring(v) end
           local f = io.open("%s/rule.log", "a"); f:write(spec.workspace, " ", spec.layout, " in=", g(spec.gaps_in), " out=", g(spec.gaps_out), " border=", g(spec.border_size), "\n"); f:close()
@@ -471,6 +471,19 @@ esac
   check(live_wss and #live_wss == 2 and live_wss[2].layout == "lua:quad" and not live_wss[2].layout_source,
     "live workspace queries bypass saved preferences")
   bridge.workspace_layout_source = resolve
+  local real_query = bridge.query
+  bridge.query = function()
+    return table.concat({
+      "nil\tzeta\tDP-1\tlua:quad\tfalse\t1\tfalse",
+      "2\t2\tDP-1\tlua:quad\tfalse\t1\ttrue",
+      "nil\talpha\tDP-1\tdwindle\tfalse\t0\tfalse",
+    }, "\n")
+  end
+  local named_wss = bridge.workspaces()
+  bridge.query = real_query
+  check(named_wss and #named_wss == 3
+    and named_wss[1].selector == "2" and named_wss[2].selector == "name:alpha" and named_wss[3].selector == "name:zeta",
+    "named workspaces without numeric id sort alphabetically after numbered ones")
 
   -- default layout: read and replace general.layout in a temp looknfeel.lua
   local lf = assert(io.open(bridge.looknfeel_path, "w"))
