@@ -17,8 +17,9 @@ BarWidget {
 
   readonly property string home: Quickshell.env("HOME")
   readonly property string ctl: home + "/.local/bin/hypertile-ctl"
-  // nf-md-view_quilt: in every Nerd Font 3 release (F1CAC is not).
-  readonly property string icon: "\u{F0575}"
+  readonly property bool showLayoutName: setting("showLayoutName", true) !== false
+  // nf-md-view_quilt with the title, nf-md-view_split_vertical in compact mode.
+  readonly property string icon: showLayoutName ? "\u{F0575}" : "\u{F0BCC}"
   readonly property var setupService: bar && bar.shell ? bar.shell.serviceFor(moduleName) : null
 
   property string layout: ""         // as the compositor names it: lua:columns, dwindle
@@ -166,9 +167,11 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: (root.vertical || root.label === "" ? root.icon : root.icon + "  " + root.label) + (root.sessionAttention ? " !" : "")
+    text: (root.showLayoutName && !root.vertical && root.label !== "" ? root.icon + "  " + root.label : root.icon)
+      + (root.showLayoutName && root.sessionAttention ? " !" : "")
     active: root.sessionAttention
-    fontSize: Style.font.caption
+    fontSize: root.showLayoutName ? Style.font.caption
+      : Math.min(root.barSize - Style.space(4), Math.round(Style.font.caption * 1.6))
     horizontalMargin: 6
     tooltipText: root.setupService && !root.setupService.ready ? root.setupService.statusText
       : root.ctlMissing
