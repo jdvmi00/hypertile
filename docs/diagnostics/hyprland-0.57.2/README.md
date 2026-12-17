@@ -62,3 +62,12 @@ mirror paths, and both mirror patches still apply with zero fuzz after all
 eight Omarchy patches, so the recipe produces `hyprland 0.57.2-12.1`.
 Against Omarchy's stock `0.57.2-12`, the default mode passes, and against the
 staged `0.57.2-12.1` binary, `--fixed` passes all four checks.
+
+Omarchy's `0.57.2-20` (omacom/omarchy-pkgs commit `1fc97577`) adds
+`hidden-special-keyboard-focus.patch`, copied here, which clears keyboard focus
+left on a hidden special workspace's window in `setSpecialWorkspace()`. It does
+not touch the mirror paths, the source tarball and dependencies are unchanged,
+and both mirror patches still apply with zero fuzz after all nine Omarchy
+patches, so the recipe produces `hyprland 0.57.2-20.1`.
+Against Omarchy's stock `0.57.2-20`, the default mode passes, and against the
+staged `0.57.2-20.1` binary, `--fixed` passes all four checks.
