@@ -432,9 +432,9 @@ esac
   -- The name the shell shows, and the SUPER+L cycle.
   check(bridge.display_name("lua:columns") == "columns" and bridge.display_name("dwindle") == "Dwindle" and bridge.display_name("") == "", "display_name strips lua: and capitalises built-ins")
   local names = { "a", "b" }
-  check(bridge.cycle_target("lua:a", names) == "lua:b" and bridge.cycle_target("lua:b", names) == "dwindle" and bridge.cycle_target("dwindle", names) == "lua:a", "cycle_target walks layouts then dwindle and wraps")
-  check(bridge.cycle_target("lua:a", names, true) == "dwindle" and bridge.cycle_target("dwindle", names, true) == "lua:b", "cycle_target --reverse walks back")
-  check(bridge.cycle_target("scrolling", names) == "lua:a" and bridge.cycle_target("scrolling", names, true) == "dwindle", "a layout outside the cycle starts it over")
+  check(bridge.cycle_target("lua:a", names) == "lua:b" and bridge.cycle_target("lua:b", names) == "dwindle" and bridge.cycle_target("dwindle", names) == "scrolling" and bridge.cycle_target("scrolling", names) == "lua:a", "cycle_target walks layouts, dwindle, scrolling and wraps")
+  check(bridge.cycle_target("lua:a", names, true) == "scrolling" and bridge.cycle_target("scrolling", names, true) == "dwindle", "cycle_target --reverse walks back")
+  check(bridge.cycle_target("master", names) == "lua:a" and bridge.cycle_target("master", names, true) == "scrolling", "a layout outside the cycle starts it over")
 
   -- A burst of presses builds one request; only the last press applies it.
   bridge.paths.runtime = tmp .. "/runtime"

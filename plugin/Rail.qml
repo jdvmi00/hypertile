@@ -690,7 +690,7 @@ Card {
 
         Muted { text: rail.metaText; visible: text !== "" }
         Muted { visible: rail.fillText !== "" && !overlay.renaming; text: rail.fillText }
-        Muted { visible: !overlay.editing && !overlay.contentMode && overlay.viewedIsBuiltin; text: "Dwindle automatically splits space as windows open. Its layout is managed by Hyprland." }
+        Muted { visible: !overlay.editing && !overlay.contentMode && overlay.viewedIsBuiltin; text: overlay.viewed && overlay.viewed.name === "scrolling" ? "Scrolling places windows in columns you scroll through. Its layout is managed by Hyprland." : "Dwindle automatically splits space as windows open. Its layout is managed by Hyprland." }
         Muted { visible: rail.scenesTab && rail.scene !== null && !!rail.scene.error; text: rail.scene ? (rail.scene.error || "") : ""; color: Commons.Color.urgent }
         Muted { visible: rail.scenesTab && rail.scene !== null && (rail.scene.phase === "partial" || rail.scene.phase === "needs-attention"); text: Content.retrySummary(rail.scene) }
 
@@ -701,7 +701,7 @@ Card {
 
           // the Layouts tab: the main verbs, the rest in the ⋯ menu
           Action { visible: !overlay.editing && !overlay.renaming && !overlay.contentMode && !overlay.viewedIsActive; text: "Use"; primary: true; tooltipText: "Use on this workspace and close (Enter)"; enabled: overlay.viewed !== null && !overlay.busy; onClicked: overlay.applyViewed(true) }
-          Action { visible: !overlay.editing && !overlay.renaming && !overlay.contentMode; text: "Edit"; tooltipText: overlay.viewedIsBuiltin ? "Dwindle is Hyprland's own; start a new layout instead (n)" : "Edit this layout (e)"; enabled: overlay.viewed !== null && !overlay.viewedIsBuiltin; onClicked: overlay.startEdit(false) }
+          Action { visible: !overlay.editing && !overlay.renaming && !overlay.contentMode; text: "Edit"; tooltipText: overlay.viewedIsBuiltin ? "This layout is Hyprland's own; start a new layout instead (n)" : "Edit this layout (e)"; enabled: overlay.viewed !== null && !overlay.viewedIsBuiltin; onClicked: overlay.startEdit(false) }
           Action {
             visible: !overlay.editing && !overlay.renaming && !overlay.contentMode
             text: "⋯"

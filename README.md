@@ -54,7 +54,7 @@ are left untouched.
 
 Open the overlay with `SUPER+ALT+L` or the bar widget. Choose a layout and press
 `Enter` to use it, or choose **Edit** to make it your own. `SUPER+L` cycles
-through saved layouts and then dwindle; `SUPER+SHIFT+L` cycles backwards.
+through saved layouts, then dwindle and scrolling; `SUPER+SHIFT+L` cycles backwards.
 See the [user manual](docs/MANUAL.md#your-first-layout) for a first walkthrough.
 
 <details>
@@ -95,7 +95,7 @@ without `--enable`, then run its `install.sh` with `--no-menu` and/or
 
 Layouts live one per file in `~/.config/hypr/layouts/<name>.lua`. A layout
 saved from the overlay joins the `SUPER+L` cycle (every layout on disk in
-name order, then dwindle); one saved with `in_cycle = false` is skipped by
+name order, then dwindle and scrolling); one saved with `in_cycle = false` is skipped by
 the cycle and still shown by the overlay. Pressing `SUPER+L` several times
 quickly flashes each name and switches once, to the layout you stop on.
 
@@ -427,7 +427,7 @@ hypertile-ctl apply <name|monitor-default|dwindle|scrolling|master> [--workspace
                                        workspace override
 hypertile-ctl cycle [--reverse] [--workspace N] [--quiet] [--now]
                                        apply the next layout: every saved layout in name order
-                                       (in_cycle = false skips one), then dwindle; presses within
+                                       (in_cycle = false skips one), then dwindle and scrolling; presses within
                                        200 ms become one switch to the layout landed on (--now
                                        switches at once); while the Layouts overlay is open,
                                        cycle browses there instead (--now bypasses this)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- List Hyprland's scrolling layout after dwindle in the Layouts overlay and the
+  `SUPER+L` cycle, so a workspace can return to it without the CLI.
+
 - Start a tile drag when Super is pressed during a left-button drag, not only
   when Super is held first. Releasing Super before the button closes the
   destinations and hands the drag back to the app; pressing it again brings

@@ -85,10 +85,10 @@ You now have:
 cannot return to a Lua layout. If you had already rebound `SUPER+L`, setup
 leaves it alone and says so in the install log.
 
-**Dwindle remains available:** choose **dwindle** in the Layouts overlay and
-press Enter, or reach it with `SUPER+L`. It appears after saved layouts, even
-when there are none. Browsing previews it; Escape restores the previous
-layout. You can also use dwindle as the default. As a built-in layout, it
+**Dwindle and scrolling remain available:** choose either in the Layouts overlay
+and press Enter, or reach it with `SUPER+L`. They appear after saved layouts,
+even when there are none. Browsing previews it; Escape restores the previous
+layout. You can also use either as the default. As built-in layouts, they
 cannot be edited, renamed, deleted, or removed from the cycle here.
 
 ### Move Hypertile on the menu bar
@@ -132,7 +132,8 @@ windows re-tile. Open a few more windows and watch them land in fill order.
 
 ### Switching layouts
 
-`SUPER+L` steps through every layout on disk in name order, then dwindle,
+`SUPER+L` steps through every layout on disk in name order, then dwindle and
+scrolling,
 and back to the first. `SUPER+SHIFT+L` goes the other way. Press it several
 times quickly and each name flashes, but the workspace switches only once, to
 the layout you stop on: fast bursts of real re-tiles are what upsets slow

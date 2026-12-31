@@ -450,14 +450,15 @@ for (const target of ['home', 'work']) {
   assert(!root.dismissing);
 }
 
-// Built-in dwindle remains available with no saved layouts and through refreshes.
+// Built-in dwindle and scrolling remain available with no saved layouts and through refreshes.
 for (const layouts of [[], [{name: "quad", spec: {name: "main"}}], [{name: "dwindle", spec: {name: "main"}}]]) {
   const {root, context, calls} = fixture()
   root.current.workspace.layout = "dwindle"
   root.acceptLayouts(JSON.stringify({layouts}))
   assert.equal(root.viewed.builtin, true)
   assert.equal(root.layoutTarget(root.viewed), "dwindle")
-  assert.equal(root.layouts.length, layouts.length + 1)
+  assert.equal(root.layouts.length, layouts.length + 2)
+  assert.equal(root.layouts[root.layouts.length - 1].name, "scrolling")
   root.acceptLayouts(JSON.stringify({layouts}))
   assert.equal(root.viewed.builtin, true, "refresh preserves the built-in selection")
   root.startEdit(false); root.startRename(); root.deleteViewed(); root.setInCycle(false)
@@ -480,9 +481,9 @@ for (const managedContent of [false, true]) {
   root.acceptLayouts(JSON.stringify({layouts: root.layouts}))
   Object.assign(root, {contentCatalog: {}, managedContent})
   root.cycleFromShortcut("1", -1)
-  assert.equal(root.viewed.name, "dwindle", "reverse cycle reaches built-in dwindle")
+  assert.equal(root.viewed.name, "scrolling", "reverse cycle reaches built-in scrolling")
   root.browseTo(root.layoutTarget(root.viewed))
-  assert.equal(context.browseProc.command[managedContent ? 3 : 2], "dwindle")
+  assert.equal(context.browseProc.command[managedContent ? 3 : 2], "scrolling")
   root.dismiss()
   assert.equal(calls[0][managedContent ? 2 : 1], managedContent ? "browse-end" : "apply")
   assert.equal(root.committedLayout, "lua:quad", "canceling preserves the saved layout")

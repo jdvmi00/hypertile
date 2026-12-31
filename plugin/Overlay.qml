@@ -1590,6 +1590,7 @@ Item {
     var ok = []
     for (var i = 0; i < doc.layouts.length; i++) if (doc.layouts[i].spec) ok.push(doc.layouts[i])
     ok.push({ name: "dwindle", builtin: true, spec: null })
+    ok.push({ name: "scrolling", builtin: true, spec: null })
     root.layouts = ok
     for (var p = 0; p < ok.length; p++) if (layoutTarget(ok[p]) === chosen) root.viewIndex = p
     if (!root.editing && root.pendingView === "" && !browseTimer.running && root.browseTarget === root.committedLayout) root.selectActive()
